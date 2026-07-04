@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kids on Bikes — Character Sheets</title>
+<meta name="description" content="Character sheets, adversity tokens, and a roll helper for Kids on Bikes. You roll the dice — the app keeps track.">
+<meta name="theme-color" content="#14161d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="KoB Sheets">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand" aria-hidden="true">🚲</div>
+  <select id="charSwitcher" class="switcher" aria-label="Switch character"></select>
+</header>
+
+<main id="main">
+
+  <!-- ============ SHEET VIEW ============ -->
+  <section id="view-sheet" class="view" hidden>
+    <div id="sheetEmpty" class="empty" hidden>
+      <div class="empty-art">🚲</div>
+      <h2>No character yet</h2>
+      <p>Make your first Kids on Bikes character. It only takes a minute.</p>
+      <button class="btn primary big" id="emptyCreateBtn">＋ Create a character</button>
+    </div>
+
+    <div id="sheetBody" hidden>
+      <div class="sheet-head">
+        <div>
+          <h1 id="shName"></h1>
+          <div class="sub" id="shSub"></div>
+        </div>
+        <button class="btn ghost" id="shEditBtn">Edit</button>
+      </div>
+
+      <div class="tokens card">
+        <div class="tokens-row">
+          <button class="tok-btn" id="tokMinus" aria-label="Spend one adversity token">−</button>
+          <div class="tok-mid">
+            <div class="tok-count" id="tokCount">0</div>
+            <div class="tok-label">Adversity Tokens</div>
+          </div>
+          <button class="tok-btn" id="tokPlus" aria-label="Gain one adversity token">＋</button>
+        </div>
+        <div class="tok-hint">Saved automatically — they'll be here next session.</div>
+      </div>
+
+      <h3 class="section-label">Stats <span class="muted">— tap one to make a check</span></h3>
+      <div class="stat-grid" id="statGrid"></div>
+
+      <div id="shInfo"></div>
+
+      <h3 class="section-label">Session notes</h3>
+      <textarea id="shNotes" class="notes" rows="4" placeholder="Clues, NPC names, where you hid the walkie-talkies…"></textarea>
+    </div>
+  </section>
+
+  <!-- ============ CHARACTER LIST VIEW ============ -->
+  <section id="view-list" class="view" hidden>
+    <div class="list-head">
+      <h1>Characters</h1>
+      <button class="btn primary" id="newCharBtn">＋ New</button>
+    </div>
+    <div id="charList"></div>
+    <div class="card backup">
+      <h3>Backup</h3>
+      <p class="muted">Characters live only on this device (in this browser). Export a backup to move them or keep them safe.</p>
+      <div class="row gap">
+        <button class="btn" id="exportBtn">Export JSON</button>
+        <button class="btn" id="importBtn">Import JSON</button>
+        <input type="file" id="importFile" accept="application/json,.json" hidden>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ EDIT / CREATE VIEW ============ -->
+  <section id="view-edit" class="view" hidden>
+    <div class="list-head">
+      <h1 id="editTitle">New character</h1>
+      <button class="btn ghost" id="editCancelBtn">Cancel</button>
+    </div>
+
+    <label class="field">Name *
+      <input id="fName" type="text" placeholder="e.g. Dizzy Kowalski" autocomplete="off">
+    </label>
+    <div class="row gap">
+      <label class="field grow">Game / campaign
+        <input id="fGame" type="text" placeholder="e.g. Tuesday group" autocomplete="off">
+      </label>
+      <label class="field" style="width:7rem">Age
+        <input id="fAge" type="text" inputmode="numeric" placeholder="13" autocomplete="off">
+      </label>
+    </div>
+    <div class="row gap">
+      <label class="field grow">Trope
+        <input id="fTrope" type="text" placeholder="e.g. Brilliant Mathlete" autocomplete="off">
+      </label>
+      <label class="field" style="width:9rem">Pronouns
+        <input id="fPronouns" type="text" placeholder="they/them" autocomplete="off">
+      </label>
+    </div>
+
+    <h3 class="section-label">Stat dice</h3>
+    <label class="check"><input type="checkbox" id="fStrict" checked> Standard set — use each die exactly once (picking a die another stat has will swap them)</label>
+    <div id="dicePicker"></div>
+    <div class="dice-remaining muted" id="diceRemaining"></div>
+
+    <h3 class="section-label">Strengths</h3>
+    <div class="chips" id="strengthChips"></div>
+    <div class="row gap">
+      <input id="fStrengthCustom" type="text" class="grow" placeholder="Add your own strength…">
+      <button class="btn" id="addStrengthBtn">Add</button>
+    </div>
+
+    <h3 class="section-label">Flaws</h3>
+    <div class="chips" id="flawChips"></div>
+    <div class="row gap">
+      <input id="fFlawCustom" type="text" class="grow" placeholder="Add a flaw…">
+      <button class="btn" id="addFlawBtn">Add</button>
+    </div>
+
+    <label class="field">Motivation
+      <input id="fMotivation" type="text" placeholder="What drives them?">
+    </label>
+    <label class="field">Fear
+      <input id="fFear" type="text" placeholder="What are they afraid of?">
+    </label>
+    <label class="field">Description &amp; backstory
+      <textarea id="fDescription" rows="3" placeholder="Looks, vibes, history…"></textarea>
+    </label>
+
+    <div class="row gap edit-actions">
+      <button class="btn primary big grow" id="editSaveBtn">Save character</button>
+    </div>
+    <button class="btn danger wide" id="editDeleteBtn" hidden>Delete character</button>
+  </section>
+</main>
+
+<nav class="bottomnav">
+  <button data-nav="sheet" class="navbtn" id="navSheet"><span>📋</span>Sheet</button>
+  <button data-nav="list" class="navbtn" id="navList"><span>🚸</span>Characters</button>
+</nav>
+
+<!-- ============ ROLL MODAL ============ -->
+<div class="modal-backdrop" id="rollModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="rollTitle">
+    <div class="modal-head">
+      <h2 id="rollTitle"></h2>
+      <button class="btn ghost" id="rollCloseBtn" aria-label="Close">✕</button>
+    </div>
+    <div id="rollBody"></div>
+  </div>
+</div>
+
+<div id="toast" hidden></div>
+
+<script src="app.js"></script>
+</body>
+</html>
