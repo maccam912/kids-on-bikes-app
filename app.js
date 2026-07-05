@@ -53,6 +53,18 @@ function uid() {
     ("id-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8));
 }
 
+// Fair 1..sides roll. Uses crypto with rejection sampling to avoid modulo bias.
+function rollDie(sides) {
+  if (crypto && crypto.getRandomValues) {
+    const max = Math.floor(0x100000000 / sides) * sides; // largest unbiased cutoff
+    const buf = new Uint32Array(1);
+    let x;
+    do { crypto.getRandomValues(buf); x = buf[0]; } while (x >= max);
+    return (x % sides) + 1;
+  }
+  return Math.floor(Math.random() * sides) + 1;
+}
+
 function activeChar() {
   return state.characters.find(c => c.id === state.activeId) || null;
 }
@@ -414,6 +426,10 @@ function renderRoll() {
       }, String(n)));
     }
     body.append(pad);
+    body.append(el("button", {
+      class: "btn roll-for-me",
+      onclick: () => { roll.rolls.push(rollDie(roll.die)); renderRoll(); },
+    }, `🎲 No dice? Roll the d${roll.die} for me`));
     return;
   }
 

@@ -269,6 +269,16 @@ input:focus, textarea:focus, select:focus { outline: 2px solid var(--accent); ou
 .numpad button:active { transform: scale(.95); }
 .numpad button.maxval { border-color: var(--accent); color: var(--accent); }
 
+.roll-for-me {
+  width: 100%;
+  margin-bottom: .8rem;
+  border: 1px dashed var(--line);
+  background: var(--card2);
+  color: var(--muted);
+  font-weight: 700;
+}
+.roll-for-me:active { transform: scale(.98); }
+
 .roll-log { margin-bottom: .8rem; }
 .roll-log .pills { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; }
 .roll-pill {

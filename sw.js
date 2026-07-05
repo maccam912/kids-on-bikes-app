@@ -1,7 +1,7 @@
 /* Service worker: precache the app shell so the sheet works offline at the table. */
 "use strict";
 
-const CACHE = "kob-sheets-v1";
+const CACHE = "kob-sheets-v2";
 const SHELL = [
   "./",
   "index.html",
